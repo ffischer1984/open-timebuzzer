@@ -6,7 +6,7 @@ push button and three RGB LEDs. The device speaks plain MIDI Control
 Change messages on channel 11. 
 
 It's for this hardware: [timeBuzzer](https://timebuzzer.com/de/preise/). This SDK is written in Python 3.9+
-
+https://pypi.org/project/open-timebuzzer/
 ## Features
 
 - Typed, dependency-light SDK: `Color` / `ColorPalette`,
