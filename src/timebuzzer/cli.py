@@ -1,5 +1,5 @@
 """Command line interface for the timeBuzzer device.
-
+This is a standalone CLI Tool for https://timebuzzer.com/pricing/
 Implements the ``timebuzzer-selector`` entry point declared in
 ``pyproject.toml`` (``timebuzzer.cli:main``).  Four subcommands are
 available:
