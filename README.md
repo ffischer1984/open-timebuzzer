@@ -3,7 +3,9 @@
 Python SDK and CLI for the **timeBuzzer** MIDI LED device — a
 game-controller style module with a rotary dial, a touch surface, a
 push button and three RGB LEDs. The device speaks plain MIDI Control
-Change messages on channel 11.
+Change messages on channel 11. 
+
+It's for this hardware: [timeBuzzer](https://timebuzzer.com/de/preise/). This SDK is written in Python 3.9+
 
 ## Features
 

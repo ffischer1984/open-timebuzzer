@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "timebuzzer"
+name = "open-timebuzzer"
 version = "1.0.0"
-description = "Python SDK for the timeBuzzer MIDI device (color dial and three RGB LEDs)."
+description = "Python SDK for the usb-timeBuzzer device - https://timebuzzer.com/de/preise/"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
@@ -18,7 +18,7 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Topic :: Multimedia :: Sound/Audio :: MIDI",
+    "Topic :: USB :: Device Control :: Hardware :: timeBuzzer :: TimeTracker",
 ]
 
 [project.scripts]
