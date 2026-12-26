@@ -1,0 +1,19 @@
+{
+  "_kommentar": "Preset-Farben fuer den timeBuzzer. Jede Zeile: name (fuers Logfile) + hex (RGB-Wert). 'deadband': Einheiten Wertaenderung des Drehrads, die noetig sind, um eine Stufe weiterzuschalten.",
+  "deadband": 2,
+  "colors": [
+    { "name": "rot",     "hex": "#ff0000" },
+    { "name": "gruen",   "hex": "#00ff00" },
+    { "name": "blau",    "hex": "#0000ff" },
+    { "name": "gelb",    "hex": "#ffff00" },
+    { "name": "weiss",   "hex": "#ffffff" },
+    { "name": "orange",  "hex": "#ffa500" },
+    { "name": "lila",    "hex": "#800080" },
+    { "name": "rosa",    "hex": "#ffc0cb" },
+    { "name": "cyan",    "hex": "#00ffff" },
+    { "name": "grau",    "hex": "#808080" },
+    { "name": "braun",   "hex": "#8b4513" },
+    { "name": "tuerkis", "hex": "#008080" },
+    { "name": "olive",   "hex": "#808000" }
+  ]
+}

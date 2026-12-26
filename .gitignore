@@ -1,0 +1,8 @@
+/build
+/dist
+.venv
+.scratch
+.idea
+timebuzzer.iml
+.idea/*
+/src/timebuzzer.egg-info/

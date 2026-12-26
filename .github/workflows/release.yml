@@ -1,0 +1,180 @@
+# Release pipeline: tests -> version tag -> PyPI upload -> GitHub Pages docs.
+#
+# Trigger: push to main/master with a NEW version (pyproject.toml +
+# timebuzzer.__version__, both must match), or run manually via
+# workflow_dispatch. If the tag for the current version already exists,
+# the pipeline is a no-op (tests still run).
+#
+# One-time setup:
+#   * PyPI Trusted Publishing: register this repository as a publisher
+#     for the "timebuzzer" project at
+#     https://pypi.org/manage/account/publishing/
+#     (owner, repo, workflow file "release.yml"; leave the environment
+#     field empty). No API token is required.
+#   * GitHub Pages: Settings -> Pages -> Source: "GitHub Actions".
+#
+# Retrying a failed release: delete the v<version> tag and re-run the
+# workflow (PyPI rejects re-uploads of the same version).
+
+name: Release
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install package
+        run: python -m pip install .
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  version:
+    name: Determine version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag_exists: ${{ steps.meta.outputs.tag_exists }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Read version, check consistency and existing tag
+        id: meta
+        run: |
+          VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          # Fail fast if pyproject.toml and timebuzzer.__version__ drift apart.
+          python - <<'PY'
+          import ast
+          import tomllib
+
+          version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          tree = ast.parse(open("src/timebuzzer/__init__.py").read())
+          found = None
+          for node in tree.body:
+              if isinstance(node, ast.Assign):
+                  for target in node.targets:
+                      if isinstance(target, ast.Name) and target.id == "__version__":
+                          found = ast.literal_eval(node.value)
+          assert found == version, (
+              f"version mismatch: pyproject={version}, __init__={found}")
+          PY
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
+            echo "tag_exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag_exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  tag:
+    name: Create version tag
+    needs: [version]
+    if: needs.version.outputs.tag_exists == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v${{ needs.version.outputs.version }}" \
+            -m "Release v${{ needs.version.outputs.version }}"
+          git push origin "v${{ needs.version.outputs.version }}"
+
+  build:
+    name: Build distribution
+    needs: [test, version, tag]
+    if: needs.tag.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install build
+          python -m build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # PyPI Trusted Publishing (OIDC), no token needed
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - name: Upload to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+        # Alternative with an API token instead of Trusted Publishing:
+        #   with:
+        #     packages-dir: dist/
+        #     password: ${{ secrets.PYPI_API_TOKEN }}
+
+  docs:
+    name: Build documentation
+    needs: [test, version, tag]
+    if: needs.tag.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install package and pdoc
+        run: python -m pip install . pdoc
+      - name: Render API docs from the docstrings
+        run: pdoc --output-dir site timebuzzer
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/
+
+  deploy:
+    name: Deploy GitHub Pages
+    needs: [docs]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
