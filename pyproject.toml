@@ -18,7 +18,7 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Topic :: USB :: Device Control :: Hardware :: timeBuzzer :: TimeTracker",
+    "Topic :: System :: Hardware :: Universal Serial Bus (USB)",
 ]
 
 [project.scripts]
