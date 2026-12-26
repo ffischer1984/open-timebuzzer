@@ -21,7 +21,7 @@ https://pypi.org/project/open-timebuzzer/
 ## Installation
 
 ```bash
-pip install timebuzzer
+pip install open-timebuzzer
 ```
 
 Requires Python 3.9+; `mido` is installed automatically.
