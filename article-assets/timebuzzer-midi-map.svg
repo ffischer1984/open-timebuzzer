@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">MIDI-Control-Change-Belegung des timeBuzzer</title>
+  <desc id="desc">Die Eingaben des Geräts verwenden CC 80 bis 82. Die drei LEDs werden über CC 70 bis 78 gesteuert.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111827"/>
+      <stop offset="1" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="input" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fb7185"/>
+      <stop offset="1" stop-color="#be123c"/>
+    </linearGradient>
+    <linearGradient id="output" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4ade80"/>
+      <stop offset="1" stop-color="#15803d"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e2e8f0"/>
+    </marker>
+    <style>
+      .title { font: 700 30px system-ui, -apple-system, Segoe UI, sans-serif; fill: #f8fafc; }
+      .heading { font: 700 23px system-ui, -apple-system, Segoe UI, sans-serif; fill: #ffffff; }
+      .label { font: 700 19px system-ui, -apple-system, Segoe UI, sans-serif; fill: #ffffff; }
+      .value { font: 700 24px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #ffffff; }
+      .small { font: 16px system-ui, -apple-system, Segoe UI, sans-serif; fill: #e2e8f0; }
+      .caption { font: 15px system-ui, -apple-system, Segoe UI, sans-serif; fill: #cbd5e1; }
+      .card { stroke: #ffffff; stroke-opacity: .18; stroke-width: 2; }
+      .arrow { stroke: #e2e8f0; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1200" height="720" rx="24" fill="url(#bg)"/>
+  <text x="60" y="62" class="title">timeBuzzer-Protokoll auf MIDI Control Change</text>
+  <text x="60" y="92" class="caption">Statusbyte: 0xBB · MIDI-API-Kanal 11 · Datenwerte: 0–127</text>
+
+  <rect x="65" y="145" width="490" height="485" rx="20" fill="#3f172e" stroke="#fb7185" stroke-width="2"/>
+  <text x="310" y="195" text-anchor="middle" class="heading">Gerät → Rechner</text>
+  <text x="310" y="225" text-anchor="middle" class="caption">Eingaben und Zustände</text>
+
+  <rect x="105" y="260" width="410" height="92" rx="14" fill="url(#input)" class="card"/>
+  <text x="135" y="295" class="value">CC 80</text>
+  <text x="280" y="293" class="label">Drehrad</text>
+  <text x="280" y="323" class="small">absolute Position · 0–127</text>
+
+  <rect x="105" y="375" width="410" height="92" rx="14" fill="url(#input)" class="card"/>
+  <text x="135" y="410" class="value">CC 81</text>
+  <text x="280" y="408" class="label">Touch-Fläche</text>
+  <text x="280" y="438" class="small">0 = frei · 1 = berührt</text>
+
+  <rect x="105" y="490" width="410" height="92" rx="14" fill="url(#input)" class="card"/>
+  <text x="135" y="525" class="value">CC 82</text>
+  <text x="280" y="523" class="label">Taster</text>
+  <text x="280" y="553" class="small">127 = gedrückt</text>
+
+  <path d="M560 380 H640" class="arrow"/>
+  <text x="600" y="355" text-anchor="middle" class="caption">MIDI</text>
+
+  <rect x="645" y="145" width="490" height="485" rx="20" fill="#052e1b" stroke="#4ade80" stroke-width="2"/>
+  <text x="890" y="195" text-anchor="middle" class="heading">Rechner → Gerät</text>
+  <text x="890" y="225" text-anchor="middle" class="caption">LED-Farben als R/G/B-Tripel</text>
+
+  <rect x="685" y="260" width="410" height="92" rx="14" fill="url(#output)" class="card"/>
+  <text x="715" y="295" class="value">70–72</text>
+  <text x="870" y="293" class="label">LED 0</text>
+  <text x="870" y="323" class="small">Rot · Grün · Blau</text>
+
+  <rect x="685" y="375" width="410" height="92" rx="14" fill="url(#output)" class="card"/>
+  <text x="715" y="410" class="value">73–75</text>
+  <text x="870" y="408" class="label">LED 1</text>
+  <text x="870" y="438" class="small">Rot · Grün · Blau</text>
+
+  <rect x="685" y="490" width="410" height="92" rx="14" fill="url(#output)" class="card"/>
+  <text x="715" y="525" class="value">76–78</text>
+  <text x="870" y="523" class="label">LED 2</text>
+  <text x="870" y="553" class="small">Rot · Grün · Blau</text>
+
+  <rect x="65" y="660" width="1070" height="34" rx="10" fill="#0f172a"/>
+  <text x="600" y="683" text-anchor="middle" class="caption">8-Bit-RGB wird vor dem Senden mit component &gt;&gt; 1 auf 7-Bit-MIDI skaliert.</text>
+</svg>
